@@ -1258,7 +1258,7 @@ create policy "cart_items update" on public.cart_items for update to authenticat
 create policy "cart_items delete" on public.cart_items for delete to authenticated using (cart_id in (select id from public.carts where user_id = (select auth.uid())));
 create policy "wishlists read" on public.wishlists for select to authenticated using (user_id = (select auth.uid()));
 create policy "wishlist_items read" on public.wishlist_items for select to authenticated using (wishlist_id in (select id from public.wishlists where user_id = (select auth.uid())));
-create policy "wishlist_items delete" on public.wishlist_items for delete to authenticated using (wishlist_id in (select id from public.wishlists where use
+create policy "wishlist_items delete" on public.wishlist_items for delete to authenticated using (wishlist_id in (select id from public.wishlists where user_id = (select auth.uid())));
 
 -- orders (read only for clients; all writes go through server functions)
 create policy "orders read" on public.orders for select to authenticated using (user_id = (select auth.uid()) or (select public.has_permission((select auth.uid()), 'orders.view')) or public.can_view_order(id));
