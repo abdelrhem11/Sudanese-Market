@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchBanners, fetchBrands, fetchCategories, fetchProducts, fetchSettings } from '../lib/api';
@@ -20,7 +21,14 @@ export default function Home() {
 
   const storeName = typeof settings.data?.store_name === 'string' ? settings.data.store_name : 'سوقنا';
   const tagline = typeof settings.data?.store_tagline === 'string' ? settings.data.store_tagline : 'سوق السودان الإلكتروني';
-  const hero = banners.data?.[0];
+  const heroList = banners.data ?? [];
+  const [heroIdx, setHeroIdx] = useState(0);
+  useEffect(() => {
+    if (heroList.length < 2) return;
+    const t = setInterval(() => setHeroIdx((i) => (i + 1) % heroList.length), 6000);
+    return () => clearInterval(t);
+  }, [heroList.length]);
+  const hero = heroList[heroIdx % Math.max(heroList.length, 1)];
   const crops = (categories.data ?? []).filter((c) => CROP_SLUGS.includes(c.slug));
   const topCategories = (categories.data ?? []).filter((c) => !c.parent_id);
 
@@ -28,7 +36,10 @@ export default function Home() {
     <div className="space-y-14">
       {/* البطل */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-700 via-emerald-800 to-stone-900 text-white">
-        {hero?.image_url && <img src={hero.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />}
+        {heroList.map((b, i) => b.image_url && (
+          <img key={b.id} src={b.image_url} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === heroIdx % Math.max(heroList.length, 1) ? 'opacity-60' : 'opacity-0'}`} />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-l from-emerald-950/70 via-emerald-900/40 to-transparent" />
         <div className="relative px-6 py-14 md:px-12 md:py-20">
           <p className="mb-2 font-bold text-amber-300">{tagline}</p>
           <h1 className="max-w-2xl text-4xl leading-tight font-black md:text-5xl">
@@ -44,6 +55,14 @@ export default function Home() {
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-medium text-emerald-100">
             <span>✓ دفع عند الاستلام</span><span>✓ تحويل بنكي / بنكيك</span><span>✓ حماية المشتري</span><span>✓ تجار موثّقون</span>
           </div>
+          {heroList.length > 1 && (
+            <div className="mt-8 flex gap-2">
+              {heroList.map((b, i) => (
+                <button key={b.id} onClick={() => setHeroIdx(i)} aria-label={`بانر ${i + 1}`}
+                  className={`h-2 rounded-full transition-all ${i === heroIdx % heroList.length ? 'w-8 bg-amber-400' : 'w-2 bg-white/50 hover:bg-white'}`} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
