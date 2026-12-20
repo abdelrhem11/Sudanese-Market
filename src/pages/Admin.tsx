@@ -875,6 +875,21 @@ function AdminSettings() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const shipping = useQuery({
+    queryKey: ['admin-shipping'],
+    queryFn: async () => {
+      const { data, error } = await supabase!.from('shipping_methods').select('*').order('sort_order');
+      if (error) throw error;
+      return data as { id: string; name_ar: string; base_fee: number; is_active: boolean }[];
+    },
+  });
+  const [shipFees, setShipFees] = useState<Record<string, string>>({});
+  const [shipActive, setShipActive] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (!shipping.data) return;
+    setShipFees(Object.fromEntries(shipping.data.map((m) => [m.id, String(m.base_fee)])));
+    setShipActive(Object.fromEntries(shipping.data.map((m) => [m.id, m.is_active])));
+  }, [shipping.data]);
 
   useEffect(() => {
     const s = settings.data;
@@ -908,9 +923,20 @@ function AdminSettings() {
       { key: 'contact', value: { email: contactEmail.trim(), phone: contactPhone.trim(), whatsapp: contactWhatsapp.trim(), address: contactAddress.trim() }, is_public: true },
     ];
     const { error } = await supabase!.from('store_settings').upsert(rows, { onConflict: 'key' });
+    let shipError: unknown = null;
+    for (const m of shipping.data ?? []) {
+      const { error: e2 } = await supabase!.from('shipping_methods')
+        .update({ base_fee: Number(shipFees[m.id]) || 0, is_active: shipActive[m.id] !== false })
+        .eq('id', m.id);
+      if (e2) shipError = e2;
+    }
     setBusy(false);
-    if (error) setErr(errorMessage(error));
-    else { setMsg('حُفظت إعدادات المتجر.'); queryClient.invalidateQueries({ queryKey: ['settings'] }); }
+    if (error || shipError) setErr(errorMessage(error ?? shipError));
+    else {
+      setMsg('حُفظت إعدادات المتجر ورسوم الشحن.');
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-shipping'] });
+    }
   }
 
   if (settings.isLoading) return <Spinner />;
@@ -952,6 +978,27 @@ function AdminSettings() {
           <Field label="الهاتف"><input dir="ltr" className={`${inputCls} text-left`} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} /></Field>
           <Field label="واتساب"><input dir="ltr" className={`${inputCls} text-left`} value={contactWhatsapp} onChange={(e) => setContactWhatsapp(e.target.value)} /></Field>
           <Field label="العنوان"><input value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} className={inputCls} /></Field>
+        </div>
+      </section>
+
+      <section className={`${cardCls} p-6`}>
+        <h3 className="mb-4 font-black">طرق الشحن ورسومها</h3>
+        <div className="space-y-3">
+          {(shipping.data ?? []).map((m) => (
+            <div key={m.id} className="flex flex-wrap items-center gap-3">
+              <span className="min-w-40 font-bold">{m.name_ar}</span>
+              <input type="number" min="0" step="1" value={shipFees[m.id] ?? '0'}
+                onChange={(e) => setShipFees((f) => ({ ...f, [m.id]: e.target.value }))}
+                className={`${inputCls} w-36`} aria-label={`رسوم ${m.name_ar}`} />
+              <span className="text-sm text-stone-500">جنيه</span>
+              <label className="flex cursor-pointer items-center gap-2 font-medium">
+                <input type="checkbox" checked={shipActive[m.id] !== false}
+                  onChange={(e) => setShipActive((a) => ({ ...a, [m.id]: e.target.checked }))}
+                  className="h-5 w-5 accent-emerald-600" /> مفعّلة
+              </label>
+            </div>
+          ))}
+          {shipping.isLoading && <Spinner />}
         </div>
       </section>
 
