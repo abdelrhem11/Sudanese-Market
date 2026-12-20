@@ -72,10 +72,10 @@ export default function Home() {
         {crops.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {crops.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.slug}`} className={`${cardCls} group p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md`}>
+              <Link key={c.id} to={`/products?category=${c.slug}`} className={`${cardCls} group overflow-hidden pb-5 text-center transition hover:-translate-y-0.5 hover:shadow-md`}>
                 {c.image_url
-                  ? <img src={c.image_url} alt={c.name_ar} className="mx-auto h-16 w-16 rounded-full object-cover" loading="lazy" />
-                  : <div className="text-5xl">{CROP_EMOJI[c.slug] ?? '🌿'}</div>}
+                  ? <img src={c.image_url} alt={c.name_ar} className="h-32 w-full object-cover" loading="lazy" />
+                  : <div className="pt-5 text-5xl">{CROP_EMOJI[c.slug] ?? '🌿'}</div>}
                 <div className="mt-3 font-extrabold group-hover:text-emerald-700 dark:group-hover:text-emerald-400">{c.name_ar}</div>
                 {c.name_en && <div className="text-sm text-stone-500" dir="ltr">{c.name_en}</div>}
               </Link>
