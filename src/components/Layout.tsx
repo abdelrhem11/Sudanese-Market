@@ -46,7 +46,7 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <Link to="/" className="flex shrink-0 items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-black text-white">س</span>
+            <img src="https://zlagnbooybgxfiwvofvk.supabase.co/storage/v1/object/public/brand-images/souqna-logo.webp" alt="شعار سوقنا" className="h-11 w-11 rounded-xl bg-white object-cover ring-1 ring-emerald-100" />
             <span className="leading-tight">
               <span className="block text-xl font-black">{storeName}</span>
               <span className="block text-xs font-medium text-stone-500 dark:text-stone-400">سوق السودان الإلكتروني</span>
@@ -170,7 +170,7 @@ function Footer({ storeName, contact }: { storeName: string; contact: Record<str
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-black text-white">س</span>
+            <img src="https://zlagnbooybgxfiwvofvk.supabase.co/storage/v1/object/public/brand-images/souqna-logo.webp" alt="شعار سوقنا" className="h-11 w-11 rounded-xl bg-white object-cover ring-1 ring-emerald-100" />
             <span className="text-xl font-black">{storeName}</span>
           </div>
           <p className="mt-3 leading-relaxed text-stone-300">
