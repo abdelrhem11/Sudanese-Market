@@ -232,7 +232,7 @@ begin
   if v_slug !~ '^[a-z0-9][a-z0-9-]{2,40}$' then raise exception 'رابط المتجر يجب أن يكون بحروف إنجليزية صغيرة وأرقام وشرطات (3 أحرف على الأقل)'; end if;
   if exists (select 1 from public.seller_stores where slug = v_slug) then raise exception 'رابط المتجر مستخدم، اختر رابطاً آخر'; end if;
   insert into public.sellers(user_id, legal_name, phone) values (v_uid, trim(p_legal_name), nullif(trim(coalesce(p_phone, '')), '')) returning id into v_seller;
-  insert into public.seller_stores(seller_id, slug, name, city, description) values (v_seller, v_slug, trim(p_store_nam
+  insert into public.seller_stores(seller_id, slug, name, city, description) values (v_seller, v_slug, trim(p_store_name), nullif(trim(coalesce(p_city, '')), ''), nullif(trim(coalesce(p_description, '')), '')) returning id into v_store;
   perform public._notify_staff('sellers.manage', 'seller_application', 'طلب تاجر جديد', trim(p_store_name), '/admin/sellers');
   return v_store;
 end $$;
