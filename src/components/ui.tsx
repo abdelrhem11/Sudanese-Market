@@ -5,6 +5,7 @@ import { rpc, productImage, productStock } from '../lib/api';
 import { formatPrice, errorMessage } from '../lib/utils';
 import type { Product } from '../lib/types';
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const btnPrimary =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
@@ -104,6 +105,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { user, configured } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const img = productImage(product);
@@ -118,6 +120,8 @@ export function ProductCard({ product }: { product: Product }) {
     setBusy(true); setMsg('');
     try {
       await rpc('add_to_cart', { p_product_id: product.id, p_variant_id: null, p_quantity: 1 });
+      await queryClient.invalidateQueries({ queryKey: ['cart-items'] });
+      await queryClient.invalidateQueries({ queryKey: ['cart-summary'] });
       setMsg('أُضيف إلى السلة ✓');
     } catch (e) {
       const m = errorMessage(e);

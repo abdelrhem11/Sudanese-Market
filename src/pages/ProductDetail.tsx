@@ -57,7 +57,7 @@ export default function ProductDetail() {
 
   const addToCart = useMutation({
     mutationFn: () => rpc('add_to_cart', { p_product_id: p!.id, p_variant_id: variantId || null, p_quantity: quantity }),
-    onSuccess: () => { setMsg('أُضيف المنتج إلى سلتك بنجاح ✓'); setErr(''); },
+    onSuccess: () => { setMsg('أُضيف المنتج إلى سلتك بنجاح ✓'); setErr(''); queryClient.invalidateQueries({ queryKey: ['cart-items'] }); queryClient.invalidateQueries({ queryKey: ['cart-summary'] }); },
     onError: (e) => { setErr(errorMessage(e)); setMsg(''); },
   });
 
