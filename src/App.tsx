@@ -1,19 +1,27 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import { EmptyState, Spinner, btnPrimary } from './components/ui';
 import { useAuth } from './context/AuthContext';
-import Home from './pages/Home';
-import Products from './pages/Products';
-import ProductDetail from './pages/ProductDetail';
-import StorePage from './pages/StorePage';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import { ForgotPassword, Login, Register, ResetPassword } from './pages/Auth';
-import { AccountLayout, AddressesPage, OrderDetailPage, OrdersPage, ProfilePage, WishlistPage } from './pages/Account';
-import SellerPage from './pages/Seller';
-import Admin from './pages/Admin';
-import StaticPage from './pages/StaticPage';
+const Home = lazy(() => import('./pages/Home'));
+const Products = lazy(() => import('./pages/Products'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const StorePage = lazy(() => import('./pages/StorePage'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const Login = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Login })));
+const Register = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/Auth').then((m) => ({ default: m.ResetPassword })));
+const AccountLayout = lazy(() => import('./pages/Account').then((m) => ({ default: m.AccountLayout })));
+const ProfilePage = lazy(() => import('./pages/Account').then((m) => ({ default: m.ProfilePage })));
+const AddressesPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.AddressesPage })));
+const OrdersPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.OrdersPage })));
+const OrderDetailPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.OrderDetailPage })));
+const WishlistPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.WishlistPage })));
+const SellerPage = lazy(() => import('./pages/Seller'));
+const Admin = lazy(() => import('./pages/Admin'));
+const StaticPage = lazy(() => import('./pages/StaticPage'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading, configured } = useAuth();
@@ -66,7 +74,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<Spinner />}><Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="products" element={<Products />} />
@@ -90,6 +98,6 @@ export default function App() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   );
 }
