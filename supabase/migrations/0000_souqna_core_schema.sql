@@ -870,12 +870,17 @@ begin
   perform set_config('app.internal', '1', true);
   perform set_config('app.inv_reason', 'order', true);
 
-  -- lock stock rows and validate availability
+  -- lock stock rows first (FOR UPDATE cannot be used on the nullable side of an outer join)
+  perform i.id from public.inventory i
+  where exists (select 1 from public.cart_items ci where ci.cart_id = v_cart
+    and i.product_id = ci.product_id and i.variant_id is not distinct from ci.variant_id)
+  order by i.id for update;
+  -- validate availability
   for v_item in
     select ci.quantity, p.name_ar, p.status, i.id as inv_id, i.quantity as stock
     from public.cart_items ci join public.products p on p.id = ci.product_id
     left join public.inventory i on i.product_id = ci.product_id and i.variant_id is not distinct from ci.variant_id
-    where ci.cart_id = v_cart order by i.id for update of i
+    where ci.cart_id = v_cart order by i.id
   loop
     if v_item.status <> 'active' then raise exception 'المنتج «%» لم يعد متاحاً', v_item.name_ar; end if;
     if v_item.inv_id is null or v_item.stock < v_item.quantity then
