@@ -960,7 +960,7 @@ function AdminSettings() {
             <input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="h-5 w-5 accent-emerald-600" /> الدفع عند الاستلام
           </label>
           <label className="flex cursor-pointer items-center gap-2 font-medium">
-            <input type="checkbox" checked={bankTransfer} onChange={(e) => setBankTransfer(e.target.checked)} className="h-5 w-5 accent-emerald-600" /> التحويل البنكي / بنكيك
+            <input type="checkbox" checked={bankTransfer} onChange={(e) => setBankTransfer(e.target.checked)} className="h-5 w-5 accent-emerald-600" /> التحويل البنكي / بنكك
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

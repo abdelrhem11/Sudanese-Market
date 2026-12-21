@@ -53,7 +53,7 @@ export default function Home() {
             <Link to="/products?category=sudanese-crops" className="rounded-xl border border-white/40 px-6 py-3 font-black text-white transition hover:bg-white/10">🌾 المحاصيل السودانية</Link>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-medium text-emerald-100">
-            <span>✓ دفع عند الاستلام</span><span>✓ تحويل بنكي / بنكيك</span><span>✓ حماية المشتري</span><span>✓ تجار موثّقون</span>
+            <span>✓ دفع عند الاستلام</span><span>✓ تحويل بنكي / بنكك</span><span>✓ حماية المشتري</span><span>✓ تجار موثّقون</span>
           </div>
           {heroList.length > 1 && (
             <div className="mt-8 flex gap-2">

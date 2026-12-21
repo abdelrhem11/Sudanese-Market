@@ -196,7 +196,7 @@ export default function Checkout() {
               {paymentMethods.bank_transfer !== false && (
                 <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${payment === 'bank_transfer' ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950' : 'border-stone-200 dark:border-stone-800'}`}>
                   <input type="radio" name="payment" checked={payment === 'bank_transfer'} onChange={() => setPayment('bank_transfer')} className="h-5 w-5 accent-emerald-600" />
-                  <span><span className="block font-extrabold">🏦 تحويل بنكي / بنكيك</span>
+                  <span><span className="block font-extrabold">🏦 تحويل بنكي / بنكك</span>
                   <span className="block text-sm text-stone-500">حوّل المبلغ وارفع إثبات التحويل ليراجعه فريق المنصة</span></span>
                 </label>
               )}
