@@ -17,7 +17,7 @@ export default function Home() {
   const brands = useQuery({ queryKey: ['brands'], queryFn: fetchBrands, enabled: configured });
   const settings = useQuery({ queryKey: ['settings'], queryFn: fetchSettings, enabled: configured });
   const featured = useQuery({ queryKey: ['products', 'featured'], queryFn: () => fetchProducts({ featuredOnly: true, pageSize: 8, sort: 'sales' }), enabled: configured });
-  const newest = useQuery({ queryKey: ['products', 'newest'], queryFn: () => fetchProducts({ pageSize: 8, sort: 'newest' }), enabled: configured });
+  const all = useQuery({ queryKey: ['products', 'all'], queryFn: () => fetchProducts({ pageSize: 48, sort: 'newest' }), enabled: configured });
 
   const storeName = typeof settings.data?.store_name === 'string' ? settings.data.store_name : 'سوقنا';
   const tagline = typeof settings.data?.store_tagline === 'string' ? settings.data.store_tagline : 'سوق السودان الإلكتروني';
@@ -114,13 +114,13 @@ export default function Home() {
         )}
       </section>
 
-      {/* أحدث المنتجات */}
+      {/* كل المنتجات */}
       <section>
-        <SectionTitle title="🆕 أحدث المنتجات" linkTo="/products" />
+        <SectionTitle title="🛍️ كل المنتجات" subtitle="كل منتجات تجار سوقنا في مكان واحد" linkTo="/products" />
         {!configured ? (
-          <EmptyState title="لا منتجات لعرضها بعد" body="بعد ربط قاعدة البيانات وإضافة المنتجات من لوحة الإدارة أو بوابة التجار، ستظهر أحدث المنتجات هنا تلقائياً." />
-        ) : newest.isLoading ? <Spinner /> : newest.data && newest.data.items.length > 0 ? (
-          <ProductGrid products={newest.data.items} />
+          <EmptyState title="لا منتجات لعرضها بعد" body="بعد ربط قاعدة البيانات وإضافة المنتجات من لوحة الإدارة أو بوابة التجار، ستظهر كل المنتجات هنا تلقائياً." />
+        ) : all.isLoading ? <Spinner /> : all.data && all.data.items.length > 0 ? (
+          <ProductGrid products={all.data.items} />
         ) : (
           <EmptyState title="الرفوف فارغة مؤقتاً" body="لم يُنشر أي منتج بعد. التجار مدعوون لفتح متاجرهم وإضافة منتجاتهم."
             action={<Link to="/seller" className={btnPrimary}>افتح متجرك مجاناً</Link>} />
